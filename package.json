@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@webxdc/highscores": "^5.2.0",
-    "howler": "^2.2.3"
+    "howler": "^2.2.3",
+    "zzfx": "^1.1.8"
   }
 }
