@@ -12,17 +12,17 @@ import victoryURL from "/sounds/victory.mp3";
 import hitURL from "/sounds/hit.mp3";
 
 let arkanoidGame, imgBall, imgPaddle, imgBricks, sfxBounce, sfxHit, sfxWin;
-let BallDirs = {
+const BallDirs = {
   NONE: 0,
   LEFT: 1,
   RIGHT: 2,
   UP: 4,
   DOWN: 8,
 };
-let BricksTypes = {
-  DEFAULT: 1,
-};
-let KeyCodes = {
+// const BricksTypes = {
+//   DEFAULT: 1,
+// };
+const KeyCodes = {
   SPACE: 32,
   LEFT: 37,
   RIGHT: 39,
@@ -35,7 +35,7 @@ function Paddle(x, y, width, height) {
   this.height = height;
 }
 
-function Ball(x, y, radius, dir, speed) {
+function Ball(x, y, radius, speed) {
   this.x = x;
   this.y = y;
   this.radius = radius;
@@ -75,9 +75,9 @@ function Brick(x, y, width, height, type) {
 
 function Bricks(hor_num, vert_num, brick_width, brick_height, level) {
   this.bricks = new Array();
-  for (var i = 0; i < vert_num; i++) {
+  for (let i = 0; i < vert_num; i++) {
     this.bricks[i] = new Array();
-    for (var j = 0; j < hor_num; j++) {
+    for (let j = 0; j < hor_num; j++) {
       this.bricks[i][j] = new Brick(
         j * brick_width,
         i * brick_height,
@@ -124,7 +124,6 @@ function ArkanoidGame(canvas, context) {
     this.width / 2,
     this.height / 2,
     BALL_RADIUS,
-    BallDirs.NONE,
     BALL_DEFAULT_SPEED,
   );
   this.bricks = new Bricks(5, 2, BRICK_WIDTH, BRICK_HEIGHT);
@@ -140,8 +139,8 @@ function ArkanoidGame(canvas, context) {
     this.paddle.x = this.width / 2 - PADDLE_WIDTH / 2;
     this.ball.dir = BallDirs.NONE; // idle state
     this.initLevel();
-    let respawn = parseInt(localStorage.respawn) || 0;
-    let now = new Date().getTime();
+    const respawn = parseInt(localStorage.respawn) || 0;
+    const now = Date.now();
     if (respawn > now) {
       localStorage.lifes = 0;
       localStorage.timer = now;
@@ -157,7 +156,7 @@ function ArkanoidGame(canvas, context) {
     if (level >= 60) level = (level % 60) + 2;
     if (window.levels[level]) {
       level = window.levels[level];
-      let brick_width = Math.round(this.width / level[0].length);
+      const brick_width = Math.round(this.width / level[0].length);
       this.bricks = new Bricks(
         level[0].length,
         level.length,
@@ -166,18 +165,18 @@ function ArkanoidGame(canvas, context) {
         level,
       );
     } else {
-      let cols = 6 + getRandomInt(0, level < 20 ? 1 : 3);
-      let brick_width = Math.round(this.width / cols);
-      let offset = level < 20 ? 1 : getRandomInt(0, 1);
-      let rows = (level < 20 ? 5 : getRandomInt(6, 11)) + offset;
+      const cols = 6 + getRandomInt(0, level < 20 ? 1 : 3);
+      const brick_width = Math.round(this.width / cols);
+      const offset = level < 20 ? 1 : getRandomInt(0, 1);
+      const rows = (level < 20 ? 5 : getRandomInt(6, 11)) + offset;
       this.bricks = new Bricks(cols, rows, brick_width, BRICK_HEIGHT);
 
-      let max_empty = ((rows - offset - 2) * cols) / 3;
+      const max_empty = ((rows - offset - 2) * cols) / 3;
       let empty = 0;
       let permanent = 0;
       let permanent2 = 0;
-      for (var i = rows - 1; i >= offset; i--) {
-        for (var j = 0; j < cols; j++) {
+      for (let i = rows - 1; i >= offset; i--) {
+        for (let j = 0; j < cols; j++) {
           let lifes = 0;
           if (i === rows - 1) {
             if (permanent2 < 3) {
@@ -222,9 +221,9 @@ function ArkanoidGame(canvas, context) {
   };
 
   this.drawBricks = () => {
-    for (var i = 0; i < this.bricks.bricks.length; i++) {
-      for (var j = 0; j < this.bricks.bricks[i].length; j++) {
-        let brick = this.bricks.bricks[i][j];
+    for (let i = 0; i < this.bricks.bricks.length; i++) {
+      for (let j = 0; j < this.bricks.bricks[i].length; j++) {
+        const brick = this.bricks.bricks[i][j];
         let lifes = brick.lifes;
         if (lifes !== 0) {
           if (lifes === -1) {
@@ -279,7 +278,7 @@ function ArkanoidGame(canvas, context) {
       this.ball.x - this.ball.radius <= this.paddle.x + this.paddle.width &&
       this.ball.y + this.ball.radius >= this.paddle.y
     ) {
-      let maxSpeed =
+      const maxSpeed =
         BALL_MAX_SPEED - (this.level < 5 ? 2 : this.level < 10 ? 1 : 0);
       if (this.ball.speed < maxSpeed) {
         this.ball.speed +=
@@ -324,7 +323,7 @@ function ArkanoidGame(canvas, context) {
       this.ball.speed = BALL_DEFAULT_SPEED;
       if (this.lifes === 0) {
         window.highscores.setScore(this.score);
-        localStorage.timer = new Date().getTime() + LIFE_REGEN;
+        localStorage.timer = Date.now() + LIFE_REGEN;
         this.init();
       } else {
         this.ball.dir = BallDirs.NONE; // idle state
@@ -337,11 +336,11 @@ function ArkanoidGame(canvas, context) {
 
     // collision with brick
     let collision = 0;
-    let oldDir = this.ball.dir;
-    let oldX = this.ball.x;
-    for (var i = 0; i < this.bricks.bricks.length; i++) {
-      for (var j = 0; j < this.bricks.bricks[i].length; j++) {
-        let brick = this.bricks.bricks[i][j];
+    const oldDir = this.ball.dir;
+    const oldX = this.ball.x;
+    for (let i = 0; i < this.bricks.bricks.length; i++) {
+      for (let j = 0; j < this.bricks.bricks[i].length; j++) {
+        const brick = this.bricks.bricks[i][j];
         if (brick.lifes !== 0) {
           if (oldDir === BallDirs.LEFT + BallDirs.UP) {
             if (
@@ -565,13 +564,13 @@ function ArkanoidGame(canvas, context) {
   };
 
   this.updateTimer = () => {
-    let timer = parseInt(localStorage.timer) || 0;
+    const timer = parseInt(localStorage.timer) || 0;
     if (timer) {
-      let now = new Date().getTime();
-      let distance = timer - now;
+      const now = Date.now();
+      const distance = timer - now;
       if (distance < 0) {
         localStorage.timer = 0;
-        localStorage.respawn = new Date().getTime();
+        localStorage.respawn = Date.now();
         localStorage.lifes = INITIAL_LIFES;
         clearInterval(this.interval);
         this.interval = null;
@@ -637,7 +636,7 @@ function ArkanoidGame(canvas, context) {
 
   this.startGame = () => {
     this.scoreboard.classList.remove("opened");
-    let dirs = [BallDirs.LEFT, BallDirs.RIGHT];
+    const dirs = [BallDirs.LEFT, BallDirs.RIGHT];
     this.ball.dir = dirs[getRandomInt(0, 1)] + BallDirs.UP;
   };
 
@@ -678,7 +677,7 @@ function getRandomInt(min, max) {
 }
 
 function setup() {
-  let canvas = document.getElementById("canvas");
+  const canvas = document.getElementById("canvas");
   canvas.width = Math.min(
     (window.innerWidth ||
       document.documentElement.clientWidth ||
