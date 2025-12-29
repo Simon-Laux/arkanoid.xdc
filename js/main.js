@@ -130,10 +130,10 @@ function ArkanoidGame(canvas, context) {
 
   this.init = () => {
     this.level = parseInt(localStorage.level) || 1;
-    this.lifesContainer.innerHTML = this.lifes = localStorage.lifes
+    this.lifesContainer.innerText = this.lifes = localStorage.lifes
       ? parseInt(localStorage.lifes)
       : INITIAL_LIFES;
-    this.scoreContainer.innerHTML = this.score =
+    this.scoreContainer.innerText = this.score =
       parseInt(localStorage.score) || 0;
     this.gamePaused = false;
     this.paddle.x = this.width / 2 - PADDLE_WIDTH / 2;
